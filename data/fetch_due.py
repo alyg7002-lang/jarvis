@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 HOME_TZ = ZoneInfo("America/New_York")
 DAYS_AHEAD = 21
+HEARTBEAT_HOURS = 12
 OUT_FILE = os.path.join(os.path.dirname(__file__), "..", "due.json")
 
 
@@ -112,13 +113,23 @@ def main() -> int:
     items.sort(key=lambda r: r["due"])
     out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "items": items}
 
-    # Only rewrite the file when the list actually changed, so the repo history stays clean.
+    # Rewrite the file when the list changed, OR when "updated" is getting old.
+    # "updated" means "last time the sync confirmed this list", not "last time it changed".
+    # Jarvis shows it as "synced X ago" and the brain check alarms if it's over 24 h old,
+    # so a quiet week with no new assignments must still refresh it. Refreshing at most
+    # every HEARTBEAT_HOURS keeps that to ~2 extra commits a day instead of 8.
     try:
         with open(OUT_FILE, encoding="utf-8") as f:
             old = json.load(f)
         if old.get("items") == items:
-            print(f"No change ({len(items)} items).")
-            return 0
+            try:
+                age = datetime.now(timezone.utc) - datetime.fromisoformat(str(old.get("updated")))
+            except ValueError:
+                age = timedelta(days=999)
+            if age < timedelta(hours=HEARTBEAT_HOURS):
+                print(f"No change ({len(items)} items, last confirmed {age.total_seconds() / 3600:.1f} h ago).")
+                return 0
+            print(f"No change in items, refreshing the 'updated' heartbeat ({age.total_seconds() / 3600:.0f} h old).")
     except (FileNotFoundError, json.JSONDecodeError):
         pass
 

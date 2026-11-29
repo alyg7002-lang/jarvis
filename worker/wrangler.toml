@@ -20,5 +20,11 @@ DATA_BASE = "https://raw.githubusercontent.com/alyg7002-lang/jarvis/main"
 ALLOWED_ORIGINS = "https://alyg7002-lang.github.io"
 BOT_REPO = "alyg7002-lang/orb-bot"
 
+# Cron timers (UTC). They wake the ORB paper bot on time because GitHub's own scheduler runs
+# it hours late. Two of each to cover daylight saving; src/wake.js keeps only the one that
+# lands at 08:05 / 14:35 New York time. See src/wake.js.
+[triggers]
+crons = ["5 12,13 * * 1-5", "35 18,19 * * 1-5"]
+
 [observability]
 enabled = true

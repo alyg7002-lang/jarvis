@@ -12,6 +12,7 @@
 import * as J from '../../shared/ops.js';
 import { makeData } from './data.js';
 import { chat, BrainError, MODELS } from './brain.js';
+import { wakeBot } from './wake.js';
 
 const KEY = 'state:v1';
 const VERSION = '3.0.0';
@@ -31,6 +32,11 @@ export default {
       const status = e.status || 500;
       return json({ error: e.message || 'Something broke on the backend.' }, status, cors);
     }
+  },
+
+  // Cron timers from wrangler.toml land here. Right now the only job is waking the ORB bot on time.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(wakeBot(env, new Date(event.scheduledTime)));
   },
 };
 

@@ -6,6 +6,8 @@ name: Deploy Jarvis backend
 #   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account id
 #   ANTHROPIC_API_KEY      your Claude API key (console.anthropic.com)
 #   JARVIS_PASSCODE        any passphrase you choose; the website asks for it once
+#   ORB_DISPATCH_TOKEN     (optional) fine-grained GitHub token, orb-bot repo only, Actions: Read and write.
+#                          Lets the Worker start the ORB bot on time (worker/src/wake.js).
 on:
   push:
     branches: [main]
@@ -98,9 +100,11 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           JARVIS_PASSCODE: ${{ secrets.JARVIS_PASSCODE }}
+          ORB_DISPATCH_TOKEN: ${{ secrets.ORB_DISPATCH_TOKEN }}
         run: |
           [ -n "$ANTHROPIC_API_KEY" ] && printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY || echo "::warning::ANTHROPIC_API_KEY is not set yet; the brain stays offline."
           [ -n "$JARVIS_PASSCODE" ] && printf '%s' "$JARVIS_PASSCODE" | npx wrangler secret put JARVIS_PASSCODE || echo "::warning::JARVIS_PASSCODE is not set yet; the website can't connect."
+          [ -n "$ORB_DISPATCH_TOKEN" ] && printf '%s' "$ORB_DISPATCH_TOKEN" | npx wrangler secret put ORB_DISPATCH_TOKEN || echo "::warning::ORB_DISPATCH_TOKEN is not set yet; the Worker can't wake the ORB bot on time (see worker/src/wake.js)."
 
       - name: Check it's alive
         run: |
