@@ -1,20 +1,6 @@
 {
-  "updated": "2026-12-08T04:27:27+00:00",
+  "updated": "2026-12-08T18:40:24+00:00",
   "items": [
-    {
-      "id": "6629-22097284@kennesaw.view.usg.edu",
-      "item": "Case Study Final Submission",
-      "course": "MATLAB for Engrs wApplication",
-      "due": "2026-12-07T23:59:59-05:00",
-      "allDay": false
-    },
-    {
-      "id": "6629-22617282@kennesaw.view.usg.edu",
-      "item": "Ch 10 Quiz",
-      "course": "MATLAB for Engrs wApplication",
-      "due": "2026-12-07T23:59:59-05:00",
-      "allDay": false
-    },
     {
       "id": "6629-22182736@kennesaw.view.usg.edu",
       "item": "PowerPoint Presentation",
